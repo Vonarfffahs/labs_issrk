@@ -1,0 +1,26 @@
+--cpu=Cortex-M4.fp.sp
+"laba6\startup_stm32f401xe.o"
+"laba6\main.o"
+"laba6\stm32f4xx_it.o"
+"laba6\stm32f4xx_hal_msp.o"
+"laba6\stm32f4xx_hal_adc.o"
+"laba6\stm32f4xx_hal_adc_ex.o"
+"laba6\stm32f4xx_hal_rcc.o"
+"laba6\stm32f4xx_hal_rcc_ex.o"
+"laba6\stm32f4xx_hal_flash.o"
+"laba6\stm32f4xx_hal_flash_ex.o"
+"laba6\stm32f4xx_hal_flash_ramfunc.o"
+"laba6\stm32f4xx_hal_gpio.o"
+"laba6\stm32f4xx_hal_dma_ex.o"
+"laba6\stm32f4xx_hal_dma.o"
+"laba6\stm32f4xx_hal_pwr.o"
+"laba6\stm32f4xx_hal_pwr_ex.o"
+"laba6\stm32f4xx_hal_cortex.o"
+"laba6\stm32f4xx_hal.o"
+"laba6\stm32f4xx_hal_exti.o"
+"laba6\stm32f4xx_hal_uart.o"
+"laba6\system_stm32f4xx.o"
+--strict --scatter "laba6\laba6.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "laba6.map" -o laba6\laba6.axf

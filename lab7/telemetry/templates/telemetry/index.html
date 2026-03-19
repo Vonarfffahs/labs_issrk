@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Панель керування БПЛА</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light">
+    <div class="container mt-5">
+        <h2 class="mb-4">Термінал Master-пристрою</h2>
+
+        <div class="card bg-secondary text-light mb-4">
+            <div class="card-body d-flex align-items-center justify-content-between">
+                <div>
+                    Статус з'єднання:
+                    <span id="connection-status" class="badge bg-danger">Відключено</span>
+                </div>
+                <div>
+                    <button id="btn-connect" class="btn btn-success btn-sm me-2">Підключитись</button>
+                    <button id="btn-disconnect" class="btn btn-outline-light btn-sm" disabled>Відключитись</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card bg-secondary text-light mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">Команди</h5>
+                        <button id="btn-gps" class="btn btn-primary me-2" disabled>Протестувати GPS</button>
+                        <button id="btn-azimuth" class="btn btn-warning" disabled>Отримати Азимут</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card bg-secondary text-light">
+                    <div class="card-body">
+                        <h5 class="card-title">Телеметрія</h5>
+                        <p class="mb-1"><strong>GPS:</strong> <span id="out-gps">Немає даних</span></p>
+                        <p class="mb-0"><strong>Азимут:</strong> <span id="out-azimuth">Немає даних</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="error-container"></div>
+    </div>
+
+    <script>
+        const statusBadge = document.getElementById('connection-status');
+        const btnConnect = document.getElementById('btn-connect');
+        const btnDisconnect = document.getElementById('btn-disconnect');
+        const btnGps = document.getElementById('btn-gps');
+        const btnAzimuth = document.getElementById('btn-azimuth');
+        const errorContainer = document.getElementById('error-container');
+
+        btnConnect.addEventListener('click', function() {
+            errorContainer.innerText = '';
+            statusBadge.textContent = "З'єднання...";
+
+            fetch('/api/connect/')
+                .then(response => {
+                    if (!response.ok) throw new Error("Не вдалося встановити з'єднання зі Slave-модулем");
+                    return response.json();
+                })
+                .then(data => {
+                    statusBadge.textContent = "З'єднано";
+                    statusBadge.classList.replace('bg-danger', 'bg-success');
+
+                    btnConnect.disabled = true;
+                    btnDisconnect.disabled = false;
+                    btnGps.disabled = false;
+                    btnAzimuth.disabled = false;
+                })
+                .catch(error => {
+                    errorContainer.innerText = error.message;
+                    statusBadge.textContent = "Відключено";
+                });
+        });
+
+        btnDisconnect.addEventListener('click', function() {
+            errorContainer.innerText = '';
+
+            fetch('/api/disconnect/')
+                .then(response => {
+                    if (!response.ok) throw new Error("Помилка при розірванні з'єднання");
+                    return response.json();
+                })
+                .then(data => {
+                    statusBadge.textContent = "Відключено";
+                    statusBadge.classList.replace('bg-success', 'bg-danger');
+
+                    btnConnect.disabled = false;
+                    btnDisconnect.disabled = true;
+                    btnGps.disabled = true;
+                    btnAzimuth.disabled = true;
+
+                    document.getElementById('out-gps').innerText = 'Немає даних';
+                    document.getElementById('out-azimuth').innerText = 'Немає даних';
+                })
+                .catch(error => {
+                    errorContainer.innerText = error.message;
+                });
+        });
+
+        document.getElementById('btn-gps').addEventListener('click', function() {
+            errorContainer.innerText = '';
+
+            fetch('/api/gps/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('out-gps').innerText = `Широта: ${data.lat}, Довгота: ${data.lon}`;
+                })
+                .catch(error => {
+                    errorContainer.innerText = "Slave не працює";
+                });
+        });
+
+        document.getElementById('btn-azimuth').addEventListener('click', function() {
+            errorContainer.innerText = '';
+
+            fetch('/api/azimuth/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('out-azimuth').innerText = `${data.azimuth}°`;
+                })
+                .catch(error => {
+                    errorContainer.innerText = "Slave не працює";
+                });
+        });
+    </script>
+</body>
+</html>
